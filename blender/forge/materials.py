@@ -139,7 +139,9 @@ def tex_disc(size=1024):
     return img
 
 
-def tex_gauge(size=512, label="RPM x1000", maxv=9, redline=7.2):
+def tex_gauge(size=512, label="RPM x1000", maxv=9, redline=7.2, step=1):
+    """Round dial: a long tick per unit, 5 minor ticks per unit, a numeral every `step` units.
+    Past about 12 numerals they collide at 512 px, so a long scale numbers every 2nd unit (MPH x10: 0, 2 ... 20)."""
     img = Image.new("RGB", (size, size), (8, 8, 9))
     d = ImageDraw.Draw(img)
     c = size / 2
@@ -153,7 +155,7 @@ def tex_gauge(size=512, label="RPM x1000", maxv=9, redline=7.2):
         col = (220, 30, 30) if v >= redline else (235, 235, 235)
         d.line((c + math.cos(a) * r0, c + math.sin(a) * r0, c + math.cos(a) * c * 0.92, c + math.sin(a) * c * 0.92),
                fill=col, width=6 if major else 3)
-        if major:
+        if major and (i // 5) % step == 0:
             f = _font(int(size * 0.09))
             tx, ty = c + math.cos(a) * c * 0.62, c + math.sin(a) * c * 0.62
             d.text((tx, ty), str(int(v)), font=f, fill=col, anchor="mm")
@@ -163,13 +165,16 @@ def tex_gauge(size=512, label="RPM x1000", maxv=9, redline=7.2):
 
 
 def tex_plate(w=1024, h=512, txt="FORGE 01"):
+    """12 x 6 in US plate. Bolts sit in the top pair of the standard 7 x 4-3/4 in hole pattern,
+    clear of the number; the header is sized to fit between them, as a state name does."""
     img = Image.new("RGB", (w, h), (232, 232, 228))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((8, 8, w - 8, h - 8), radius=30, outline=(20, 20, 20), width=10)
-    d.text((w / 2, h * 0.16), "AC FORGE GARAGE", font=_font(int(h * 0.11)), fill=(170, 20, 20), anchor="mm")
+    d.text((w / 2, h * 0.16), "AC FORGE GARAGE", font=_font(int(h * 0.095)), fill=(170, 20, 20), anchor="mm")
     d.text((w / 2, h * 0.58), txt, font=_font(int(h * 0.33), FONT_COND), fill=(15, 15, 20), anchor="mm")
-    for x in (0.12, 0.88):
-        d.ellipse((w * x - 14, h * 0.5 - 14, w * x + 14, h * 0.5 + 14), fill=(120, 120, 120))
+    for x in (2.5 / 12, 9.5 / 12):                 # holes 7 in apart, 5/8 in below the top edge
+        y = 0.625 / 6
+        d.ellipse((w * x - 14, h * y - 14, w * x + 14, h * y + 14), fill=(120, 120, 120))
     return img
 
 
@@ -308,7 +313,7 @@ def build_library(tex_dir, tyre_band=(0.02, 0.27)):
     L.add("Carpet", _solid((0.015, 0.015, 0.016), 512, noise=0.04), rough=1.0)
     L.add("Strap_Red", tex_lines((0.45, 0.02, 0.02), (0.32, 0.01, 0.01), 128, period=3, duty=0.6), rough=0.7)
     L.add("Gauge_Tach", tex_gauge(), rough=0.3)
-    L.add("Gauge_Speed", tex_gauge(label="MPH", maxv=20, redline=99), rough=0.3)
+    L.add("Gauge_Speed", tex_gauge(label="MPH x10", maxv=20, redline=99, step=2), rough=0.3)
     L.add("Gauge_Boost", tex_gauge(label="BOOST PSI", maxv=6, redline=4.5), rough=0.3)
     L.add("Plate", tex_plate(), rough=0.4)
     # glass & lights
