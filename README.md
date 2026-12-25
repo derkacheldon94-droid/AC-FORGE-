@@ -12,6 +12,8 @@ Everything is generated from code. The 3D model comes from Blender scripts in `b
 
 ![side](blender/out/preview_side.png)
 
+![side right](blender/out/preview_side_right.png)
+
 ## Install on PC (Assetto Corsa + Content Manager)
 
 1. **Get the zip:** `dist/acf_blackout_pickup.zip` (25 MB) in this repo. It holds one folder, `acf_blackout_pickup`, with the four model files, data, skin and UI assets.

@@ -8,6 +8,7 @@ from mathutils import Vector
 VIEWS = {
     "front_quarter": ((-5.4, 6.2, 2.3), (0, 0.25, 0.72), 40),
     "side": ((-10.5, 0.0, 1.0), (0, -0.15, 0.78), 45),
+    "side_right": ((10.5, 0.0, 1.0), (0, -0.15, 0.78), 45),   # mirror of side: the car's right (+X)
     "rear_quarter": ((5.0, -6.4, 3.4), (0, -0.7, 0.62), 40),
     "front": ((0.0, 8.5, 1.0), (0, 0, 0.75), 45),
     "detail_engine": ((-1.5, 3.3, 2.2), (0, 1.45, 0.85), 40),
